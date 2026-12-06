@@ -1,0 +1,9 @@
+Output: hsnip
+Includes {
+    include
+    .
+}
+
+InputFiles {
+    src/**/*.cpp
+}
