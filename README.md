@@ -22,6 +22,8 @@ Saved snippets are stored in `C:/Help_Snip/data/snippets.txt`.
 - `hsnip add <snippet>`  Add a snippet to the list 
 - `hsnip list`           List all saved snippets 
 - `hsnip list <keyword>` List all saved snippets containing `<keyword>` 
+- `hsnip clear`          Clears all snippets
+- `hsnip clear <keyword>`Clears all snippets containing `<keyword>` 
 
 ## Build
 

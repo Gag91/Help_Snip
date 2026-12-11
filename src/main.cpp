@@ -36,6 +36,7 @@ Usage: hsnip <command> [arguments]
 Commands:
   add <snippet>       Save a snippet
   list [filter]       List all saved snippets (or filter by keyword)
+  clear [filter]      Clears all snippets (or filter by keyword)
 
 Options:
   -h, --help          Show this help message
@@ -144,6 +145,39 @@ int main(int argc, char *argv[]) {
             text += argv[i];
         }
         return snip.print_snippets(text);
+    }
+
+    if (argc > 1 && std::string_view(argv[1]) == "clear") {
+        std::filesystem::create_directories("C:/Help_Snip/data/");
+        const std::filesystem::path data_file = "C:/Help_Snip/data/snippets.txt";
+        Snip snip(data_file, {});
+        if (argc < 3) {
+            snip.clear_snippets();
+            print_success("Cleared all snippets.");
+            return 0;
+        }
+
+        std::string text;
+        for (int i = 2; i < argc; ++i) {
+            if (!text.empty())
+                text += ' ';
+            text += argv[i];
+        }
+
+        if (std::filesystem::exists(data_file) && snip.load_all_snippet() != 0) {
+            print_error("Failed to load snippets.");
+            return 1;
+        }
+
+        int count = snip.clear_snippets_if([&](const auto &s) {
+            return s.second.find(text) != std::string::npos;
+        });
+
+        if (count != 0)
+            return count;
+
+        print_success("Snippets cleared.");
+        return 0;
     }
 
     Options opts;

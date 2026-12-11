@@ -29,6 +29,24 @@ class Snip {
 
     int clear_snippets();
 
+    template <typename Predicate>
+    int clear_snippets_if(Predicate pred) {
+        if (load_all_snippet() != 0) {
+            return 1;
+        }
+
+        const auto removed = std::erase_if(snippets, pred);
+        if (removed == 0) {
+            return 1;
+        }
+
+        for (std::size_t i = 0; i < snippets.size(); ++i) {
+            snippets[i].first = "Snippet" + std::to_string(i + 1);
+        }
+
+        return save_all_snippet();
+    }
+
     bool snippet_exists(const std::string &snip);
     bool snippet_exists_exact(const std::string &snip);
     bool snippets_empty();
