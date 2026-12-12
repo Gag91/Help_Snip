@@ -8,6 +8,7 @@ A fast, lightweight C++20 CLI snippet manager to save and search your frequently
 hsnip add "git init"
 hsnip list
 hsnip list git
+hsnip del "git init"
 
 hsnip --help
 hsnip --version
@@ -20,6 +21,7 @@ Saved snippets are stored in `C:/Help_Snip/data/snippets.txt`.
 ## Commands
 
 - `hsnip add <snippet>`  Add a snippet to the list 
+- `hsnip del <snippet>`  Delete an exact snippet
 - `hsnip list`           List all saved snippets 
 - `hsnip list <keyword>` List all saved snippets containing `<keyword>` 
 - `hsnip clear`          Clears all snippets

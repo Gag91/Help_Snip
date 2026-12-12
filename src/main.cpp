@@ -35,6 +35,7 @@ Usage: hsnip <command> [arguments]
 
 Commands:
   add <snippet>       Save a snippet
+  del <snippet>       Delete a snippet
   list [filter]       List all saved snippets (or filter by keyword)
   clear [filter]      Clears all snippets (or filter by keyword)
 
@@ -177,6 +178,44 @@ int main(int argc, char *argv[]) {
             return count;
 
         print_success("Snippets cleared.");
+        return 0;
+    }
+
+    if (argc > 1 && std::string_view(argv[1]) == "del") {
+        if (argc < 3) {
+            print_error("Missing snippet text. Usage: hsnip del <snippet>");
+            return 1;
+        }
+
+        std::filesystem::create_directories("C:/Help_Snip/data/");
+        const std::filesystem::path data_file = "C:/Help_Snip/data/snippets.txt";
+        Snip snip(data_file, {});
+
+        std::string text;
+        for (int i = 2; i < argc; ++i) {
+            if (!text.empty())
+                text += ' ';
+            text += argv[i];
+        }
+
+        if (std::filesystem::exists(data_file) && snip.load_all_snippet() != 0) {
+            print_error("Failed to load snippets.");
+            return 1;
+        }
+
+        if (!snip.snippet_exists_exact(text)) {
+            print_error("Snippet '" + text + "' does not exist.");
+            return 1;
+        }
+
+        int count = snip.clear_snippets_if([&](const auto &s) {
+            return s.second == text;
+        });
+
+        if (count != 0)
+            return count;
+
+        print_success("Snippet deleted.");
         return 0;
     }
 
