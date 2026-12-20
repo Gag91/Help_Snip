@@ -20,6 +20,10 @@ class Snip {
 
     int print_snippets();
     int print_snippets(const std::string &tag);
+    int print_snippet_row(std::size_t idx, int width) const;
+
+    int sort_snippets(std::string_view method);
+    int swap_snippets(std::size_t idx_a, std::size_t idx_b);
 
     int save_snippet(const std::string &snip);
     int load_snippet(const std::string &snip);
@@ -28,6 +32,7 @@ class Snip {
     int load_all_snippet();
 
     int clear_snippets();
+    int delete_snippet(std::size_t idx);
 
     template <typename Predicate>
     int clear_snippets_if(Predicate pred) {
@@ -53,4 +58,6 @@ class Snip {
 
     const std::filesystem::path get_data_file() const noexcept;
     std::vector<std::pair<std::string, std::string>> get_snippets() const noexcept;
+
+    int use_snippet(std::size_t idx);
 };

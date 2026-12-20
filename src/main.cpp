@@ -35,9 +35,12 @@ Usage: hsnip <command> [arguments]
 
 Commands:
   add <snippet>       Save a snippet
-  del <snippet>       Delete a snippet
+  del <index|snippet> Delete a snippet by index or exact text
   list [filter]       List all saved snippets (or filter by keyword)
   clear [filter]      Clears all snippets (or filter by keyword)
+  use <index>         Execute specified snippet
+  sort <method>       Sort snippets (asc, desc, len, rev)
+  swap <idx1> <idx2>  Swap the positions of two snippets
 
 Options:
   -h, --help          Show this help message
@@ -183,13 +186,21 @@ int main(int argc, char *argv[]) {
 
     if (argc > 1 && std::string_view(argv[1]) == "del") {
         if (argc < 3) {
-            print_error("Missing snippet text. Usage: hsnip del <snippet>");
+            print_error("Missing snippet index or text. Usage: hsnip del <index|snippet>");
             return 1;
         }
 
-        std::filesystem::create_directories("C:/Help_Snip/data/");
         const std::filesystem::path data_file = "C:/Help_Snip/data/snippets.txt";
+        if (!std::filesystem::exists(data_file)) {
+            print_error("No saved snippets available. Use hsnip add <snip>.");
+            return 1;
+        }
+
         Snip snip(data_file, {});
+        if (snip.load_all_snippet() != 0) {
+            print_error("Failed to load snippets.");
+            return 1;
+        }
 
         std::string text;
         for (int i = 2; i < argc; ++i) {
@@ -198,25 +209,116 @@ int main(int argc, char *argv[]) {
             text += argv[i];
         }
 
-        if (std::filesystem::exists(data_file) && snip.load_all_snippet() != 0) {
+        if (snip.snippet_exists_exact(text)) {
+            int count = snip.clear_snippets_if([&](const auto &s) {
+                return s.second == text;
+            });
+            if (count != 0)
+                return count;
+
+            print_success("Snippet deleted.");
+            return 0;
+        }
+
+        if (argc == 3) {
+            const std::string_view arg = argv[2];
+            std::size_t idx = 0;
+            const auto [ptr, ec] = std::from_chars(arg.data(), arg.data() + arg.size(), idx);
+            if (ec == std::errc{} && ptr == arg.data() + arg.size()) {
+                return snip.delete_snippet(idx);
+            }
+        }
+
+        print_error("Snippet '" + text + "' does not exist.");
+        return 1;
+    }
+
+    if (argc > 1 && std::string_view(argv[1]) == "use") {
+        if (!std::filesystem::exists("C:/Help_Snip/data/snippets.txt")) {
+            print_error("No saved snippets avaible. Use hsnip add <snip>.");
+            return 1;
+        }
+
+        std::filesystem::create_directories("C:/Help_Snip/data/");
+        const std::filesystem::path data_file = "C:/Help_Snip/data/snippets.txt";
+
+        Snip snip(data_file, {});
+        if (snip.load_all_snippet() != 0) {
             print_error("Failed to load snippets.");
             return 1;
         }
 
-        if (!snip.snippet_exists_exact(text)) {
-            print_error("Snippet '" + text + "' does not exist.");
+        if (argc < 3) {
+            print_error("Missing snippet index. Usage: hsnip use <index>\n");
+            return snip.print_snippets();
+        }
+
+        std::string idx_str = argv[2];
+        int idx;
+        try {
+            idx = std::stoi(idx_str);
+        } catch (...) {
+            print_error(std::format("'{}' is not a valid integer.", idx_str));
             return 1;
         }
 
-        int count = snip.clear_snippets_if([&](const auto &s) {
-            return s.second == text;
-        });
+        return snip.use_snippet(idx);
+    }
 
-        if (count != 0)
-            return count;
+    if (argc > 1 && std::string_view(argv[1]) == "sort") {
+        if (!std::filesystem::exists("C:/Help_Snip/data/snippets.txt")) {
+            print_error("No saved snippets available. Use hsnip add <snip>.");
+            return 1;
+        }
 
-        print_success("Snippet deleted.");
-        return 0;
+        if (argc < 3) {
+            print_error("Missing sort method. Usage: hsnip sort <asc|desc|len|rev>");
+            return 1;
+        }
+
+        const std::filesystem::path data_file = "C:/Help_Snip/data/snippets.txt";
+        Snip snip(data_file, {});
+
+        if (snip.sort_snippets(argv[2]) != 0) {
+            return 1;
+        }
+
+        print_success("Snippets sorted (" + std::string(argv[2]) + ").");
+        return snip.print_snippets();
+    }
+
+    if (argc > 1 && std::string_view(argv[1]) == "swap") {
+        if (!std::filesystem::exists("C:/Help_Snip/data/snippets.txt")) {
+            print_error("No saved snippets available. Use hsnip add <snip>.");
+            return 1;
+        }
+
+        if (argc < 4) {
+            print_error("Missing indices. Usage: hsnip swap <index1> <index2>");
+            return 1;
+        }
+
+        auto parse_index = [](std::string_view s, std::size_t &out) -> bool {
+            const auto [ptr, ec] = std::from_chars(s.data(), s.data() + s.size(), out);
+            return ec == std::errc{} && ptr == s.data() + s.size();
+        };
+
+        std::size_t idx_a = 0;
+        std::size_t idx_b = 0;
+        if (!parse_index(argv[2], idx_a) || !parse_index(argv[3], idx_b)) {
+            print_error("Indices must be non-negative integers. Usage: hsnip swap <index1> <index2>");
+            return 1;
+        }
+
+        const std::filesystem::path data_file = "C:/Help_Snip/data/snippets.txt";
+        Snip snip(data_file, {});
+
+        if (snip.swap_snippets(idx_a, idx_b) != 0) {
+            return 1;
+        }
+
+        print_success("Swapped [" + std::to_string(idx_a) + "] and [" + std::to_string(idx_b) + "].");
+        return snip.print_snippets();
     }
 
     Options opts;
