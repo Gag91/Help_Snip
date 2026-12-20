@@ -7,16 +7,6 @@
 #include <string>
 #include <vector>
 
-#ifdef _WIN32
-#define POPEN _popen
-#define PCLOSE _pclose
-#include <cstdlib>
-#else
-#define POPEN popen
-#define PCLOSE pclose
-#include <sys/wait.h>
-#endif
-
 void reindex_keys(std::vector<std::pair<std::string, std::string>> &snippets) {
     for (std::size_t i = 0; i < snippets.size(); ++i) {
         snippets[i].first = "Snippet" + std::to_string(i + 1);
@@ -166,25 +156,12 @@ int Snip::use_snippet(std::size_t idx) {
     }
 
     std::cout << "\033[90m[" << idx << "] Running:\033[0m \033[1;32m" << cmd << "\033[0m\n";
+    std::cout.flush();
 
-    std::unique_ptr<FILE, decltype(&PCLOSE)> pipe(POPEN(cmd.c_str(), "r"), &PCLOSE);
-    if (!pipe) {
-        print_error("Failed to start command: " + std::string(strerror(errno)));
-        return 1;
-    }
+    const int raw_rc = std::system(cmd.c_str());
 
-    std::array<char, 4096> buffer{};
-    while (std::size_t n = std::fread(buffer.data(), 1, buffer.size(), pipe.get()))
-        std::cout.write(buffer.data(), static_cast<std::streamsize>(n));
-
-    if (std::ferror(pipe.get())) {
-        print_error("Error while reading command output.");
-        return 1;
-    }
-
-    const int raw_rc = PCLOSE(pipe.release());
     if (raw_rc == -1) {
-        print_error("Failed to close command pipe: " + std::string(strerror(errno)));
+        print_error("Failed to start command: " + std::string(strerror(errno)));
         return 1;
     }
 
@@ -196,7 +173,6 @@ int Snip::use_snippet(std::size_t idx) {
 
     if (rc != 0)
         print_error("\nCommand exited with status " + std::to_string(rc) + ".");
-
     return rc;
 }
 
