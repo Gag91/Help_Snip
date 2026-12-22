@@ -80,8 +80,8 @@ SOFTWARE.)";
 int version() {
     constexpr std::string_view text = R"(Help_Snip
 Version: 1.0.0
-Author: Xavi99
-Website: https://github.com/Gag91/Help_Snip
+Author: Help_Industries
+Website: https://github.com/HelpIndustries/Help_Snip
 This program is licensed under the MIT License. See "--license" for details.)";
     std::cout << text << '\n';
     return 0;
