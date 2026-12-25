@@ -87,6 +87,17 @@ This program is licensed under the MIT License. See "--license" for details.)";
     return 0;
 }
 
+std::filesystem::path get_data_dir() {
+#ifdef _WIN32
+    return "C:/Help_Industries/Help_Snip/data";
+#else
+    if (const char *home = std::getenv("HOME"); home && *home) {
+        return std::filesystem::path(home) / ".local" / "share" / "Help_Industries" / "Help_Snip" / "data";
+    }
+    return std::filesystem::current_path() "Help_Industries" / "Help_Snip" / "data";
+#endif
+}
+
 int main(int argc, char *argv[]) {
     if (argc > 1 && std::string_view(argv[1]) == "add") {
         if (argc < 3) {
@@ -101,8 +112,8 @@ int main(int argc, char *argv[]) {
             text += argv[i];
         }
 
-        std::filesystem::create_directories("C:/Help_Snip/data/");
-        const std::filesystem::path data_file = "C:/Help_Snip/data/snippets.txt";
+        std::filesystem::create_directories(get_data_dir());
+        const std::filesystem::path data_file = get_data_dir() / "snippets.txt";
         Snip snip(data_file, {});
 
         if (std::filesystem::exists(data_file) && snip.load_all_snippet() != 0) {
@@ -124,13 +135,13 @@ int main(int argc, char *argv[]) {
     }
 
     if (argc > 1 && std::string_view(argv[1]) == "list") {
-        if (!std::filesystem::exists("C:/Help_Snip/data/snippets.txt")) {
+        if (!std::filesystem::exists(get_data_dir() / "snippets.txt")) {
             print_error("No saved snippets avaible. Use hsnip add <snip>.");
             return 1;
         }
 
-        std::filesystem::create_directories("C:/Help_Snip/data/");
-        const std::filesystem::path data_file = "C:/Help_Snip/data/snippets.txt";
+        std::filesystem::create_directories(get_data_dir());
+        const std::filesystem::path data_file = get_data_dir() / "snippets.txt";
 
         Snip snip(data_file, {});
         if (snip.load_all_snippet() != 0) {
@@ -152,8 +163,8 @@ int main(int argc, char *argv[]) {
     }
 
     if (argc > 1 && std::string_view(argv[1]) == "clear") {
-        std::filesystem::create_directories("C:/Help_Snip/data/");
-        const std::filesystem::path data_file = "C:/Help_Snip/data/snippets.txt";
+        std::filesystem::create_directories(get_data_dir());
+        const std::filesystem::path data_file = get_data_dir() / "snippets.txt";
         Snip snip(data_file, {});
         if (argc < 3) {
             snip.clear_snippets();
@@ -190,7 +201,7 @@ int main(int argc, char *argv[]) {
             return 1;
         }
 
-        const std::filesystem::path data_file = "C:/Help_Snip/data/snippets.txt";
+        const std::filesystem::path data_file = get_data_dir() / "snippets.txt";
         if (!std::filesystem::exists(data_file)) {
             print_error("No saved snippets available. Use hsnip add <snip>.");
             return 1;
@@ -234,13 +245,13 @@ int main(int argc, char *argv[]) {
     }
 
     if (argc > 1 && std::string_view(argv[1]) == "use") {
-        if (!std::filesystem::exists("C:/Help_Snip/data/snippets.txt")) {
+        if (!std::filesystem::exists(get_data_dir() / "snippets.txt")) {
             print_error("No saved snippets avaible. Use hsnip add <snip>.");
             return 1;
         }
 
-        std::filesystem::create_directories("C:/Help_Snip/data/");
-        const std::filesystem::path data_file = "C:/Help_Snip/data/snippets.txt";
+        std::filesystem::create_directories(get_data_dir());
+        const std::filesystem::path data_file = get_data_dir() / "snippets.txt";
 
         Snip snip(data_file, {});
         if (snip.load_all_snippet() != 0) {
@@ -266,7 +277,7 @@ int main(int argc, char *argv[]) {
     }
 
     if (argc > 1 && std::string_view(argv[1]) == "sort") {
-        if (!std::filesystem::exists("C:/Help_Snip/data/snippets.txt")) {
+        if (!std::filesystem::exists(get_data_dir() / "snippets.txt")) {
             print_error("No saved snippets available. Use hsnip add <snip>.");
             return 1;
         }
@@ -276,7 +287,7 @@ int main(int argc, char *argv[]) {
             return 1;
         }
 
-        const std::filesystem::path data_file = "C:/Help_Snip/data/snippets.txt";
+        const std::filesystem::path data_file = get_data_dir() / "snippets.txt";
         Snip snip(data_file, {});
 
         if (snip.sort_snippets(argv[2]) != 0) {
@@ -288,7 +299,7 @@ int main(int argc, char *argv[]) {
     }
 
     if (argc > 1 && std::string_view(argv[1]) == "swap") {
-        if (!std::filesystem::exists("C:/Help_Snip/data/snippets.txt")) {
+        if (!std::filesystem::exists(get_data_dir() / "snippets.txt")) {
             print_error("No saved snippets available. Use hsnip add <snip>.");
             return 1;
         }
@@ -310,7 +321,7 @@ int main(int argc, char *argv[]) {
             return 1;
         }
 
-        const std::filesystem::path data_file = "C:/Help_Snip/data/snippets.txt";
+        const std::filesystem::path data_file = get_data_dir() / "snippets.txt";
         Snip snip(data_file, {});
 
         if (snip.swap_snippets(idx_a, idx_b) != 0) {

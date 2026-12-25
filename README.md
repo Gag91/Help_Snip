@@ -16,7 +16,7 @@ hsnip --dumpversion
 hsnip --license
 ```
 
-Saved snippets are stored in `C:/Help_Snip/data/snippets.txt`.
+Saved snippets are stored in C:/Help_Industries/Help_Snip/data/snippets.txt on Windows and ~/.local/share/Help_Industries/Help_Snip/data/snippets.txt on Linux.
 
 ## Commands
 
